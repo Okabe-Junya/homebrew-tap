@@ -3,6 +3,9 @@
   timezone: "Asia/Tokyo",
   schedule: ["after 3am and before 6am on monday"],
   prHourlyLimit: 0,
+  // The dashboard issue has a checkbox that asks Renovate to run again, which
+  // picks up a release without waiting for the next scheduled run.
+  dependencyDashboard: true,
   configMigration: true,
   // Squash merges make the PR title the commit subject on main, and PR titles
   // here are imperative sentences rather than Conventional Commits.
