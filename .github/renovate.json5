@@ -5,7 +5,9 @@
   prHourlyLimit: 0,
   // The dashboard issue has a checkbox that asks Renovate to run again, which
   // picks up a release without waiting for the next scheduled run.
-  dependencyDashboard: true,
+  dependencyDashboard: {
+    enabled: true,
+  },
   configMigration: true,
   // Squash merges make the PR title the commit subject on main, and PR titles
   // here are imperative sentences rather than Conventional Commits.
