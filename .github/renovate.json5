@@ -1,0 +1,102 @@
+{
+  $schema: "https://docs.renovatebot.com/renovate-schema.json",
+  timezone: "Asia/Tokyo",
+  schedule: ["after 3am and before 6am on monday"],
+  prHourlyLimit: 0,
+  configMigration: true,
+  // Squash merges make the PR title the commit subject on main, and PR titles
+  // here are imperative sentences rather than Conventional Commits.
+  semanticCommits: "disabled",
+  // Supply-chain cooldown: leave time for a bad release to be caught upstream.
+  minimumReleaseAge: "3 days",
+  // main has no required status checks, and GitHub's native auto-merge merges
+  // without waiting for CI in that case. Renovate's own merge waits for it.
+  platformAutomerge: false,
+  // This repository has no CI, and Renovate does not automerge a branch
+  // without a passing check unless told to.
+  ignoreTests: true,
+  vulnerabilityAlerts: {
+    addLabels: ["renovate/security"],
+  },
+  customManagers: [
+    {
+      // currentValue has to be the release's tag, because Renovate looks the
+      // release up by it to find which asset the checksum belongs to.
+      description: "The checksum of each asset downloaded from a GitHub release",
+      customType: "regex",
+      managerFilePatterns: ["/^Casks/sokki\\.rb$/", "/^Formula/nigiri\\.rb$/"],
+      matchStrings: [
+        "sha256 \"(?<currentDigest>[a-f0-9]{64})\"\\s+url \"https://github\\.com/(?<depName>[^/\"]+/[^/\"]+)/releases/download/(?<currentValue>v[^/\"]+)/",
+        "url \"https://github\\.com/(?<depName>[^/\"]+/[^/\"]+)/releases/download/(?<currentValue>v[^/\"]+)/[^\"]+\"\\s+sha256 \"(?<currentDigest>[a-f0-9]{64})\"",
+      ],
+      datasourceTemplate: "github-release-attachments",
+    },
+    {
+      description: "The version line, with the repository taken from the download URL",
+      customType: "regex",
+      managerFilePatterns: ["/^Casks/sokki\\.rb$/", "/^Formula/nigiri\\.rb$/"],
+      matchStringsStrategy: "combination",
+      matchStrings: [
+        "version \"(?<currentValue>[^\"]+)\"",
+        "url \"https://github\\.com/(?<depName>[^/\"]+/[^/\"]+)/releases/download/",
+      ],
+      datasourceTemplate: "github-releases",
+      extractVersionTemplate: "^v(?<version>.+)$",
+    },
+  ],
+  packageRules: [
+    {
+      matchDepTypes: ["action"],
+      pinDigests: true,
+    },
+    {
+      matchUpdateTypes: ["major"],
+      minimumReleaseAge: "7 days",
+      addLabels: ["renovate/major"],
+    },
+    {
+      matchUpdateTypes: ["minor"],
+      addLabels: ["renovate/minor"],
+    },
+    {
+      matchUpdateTypes: ["patch"],
+      addLabels: ["renovate/patch"],
+    },
+    {
+      matchUpdateTypes: ["digest"],
+      addLabels: ["renovate/digest"],
+    },
+    {
+      matchUpdateTypes: ["pin", "pinDigest"],
+      addLabels: ["renovate/pin"],
+    },
+    {
+      // These update types carry no release timestamp, so a cooldown would
+      // hold them forever.
+      description: "No cooldown where Renovate cannot check release age",
+      matchUpdateTypes: ["lockfileUpdate", "pin", "replacement", "bump", "rollback"],
+      minimumReleaseAge: null,
+    },
+    {
+      description: "Automerge non-major updates",
+      matchUpdateTypes: ["minor", "patch", "pin", "pinDigest", "digest"],
+      automerge: true,
+    },
+    {
+      // It reads one url and sha256 per formula, and the other formulae are
+      // pushed here by their own release workflows.
+      description: "Formulae are updated by the custom managers above or not at all",
+      matchManagers: ["homebrew"],
+      enabled: false,
+    },
+    {
+      // Listed last: these are the owner's own releases, so they need no
+      // cooldown, no weekly window, and no review even across a major version.
+      description: "A new release reaches the tap as soon as Renovate sees it",
+      matchManagers: ["custom.regex"],
+      schedule: ["at any time"],
+      minimumReleaseAge: null,
+      automerge: true,
+    },
+  ],
+}
