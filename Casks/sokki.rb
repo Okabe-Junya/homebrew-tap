@@ -2,8 +2,7 @@ cask "sokki" do
   version "0.4.3"
   sha256 "2f7afcc93e42d3a23c4e94a6fad91b37727be6eec4674cf2ec8f3eb0e9e267a6"
 
-  url "https://github.com/Okabe-Junya/sokki/releases/download/v0.4.3/Sokki.dmg",
-      verified: "github.com/Okabe-Junya/sokki/"
+  url "https://github.com/Okabe-Junya/sokki/releases/download/v0.4.3/Sokki.dmg"
   name "Sokki"
   desc "Push-to-talk dictation that runs entirely on-device"
   homepage "https://sokki.junya.dev/"
