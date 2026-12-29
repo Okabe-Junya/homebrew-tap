@@ -1,6 +1,6 @@
 cask "sokki" do
-  version "0.4.1"
-  sha256 "f8e03780c4a84be3ead965a026d361ec4564e3e7033e8b2c0de00222fd07396a"
+  version "0.4.3"
+  sha256 "2f7afcc93e42d3a23c4e94a6fad91b37727be6eec4674cf2ec8f3eb0e9e267a6"
 
   url "https://github.com/Okabe-Junya/sokki/releases/download/v#{version}/Sokki.dmg",
       verified: "github.com/Okabe-Junya/sokki/"
